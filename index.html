@@ -1,1450 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Manikanta Kambala — Full Stack Developer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
-<style>
-/* ═══════════════════════════════════════════════
-   DESIGN TOKENS
-═══════════════════════════════════════════════ */
-:root {
-  --bg:        #0D0D0F;
-  --bg-2:      #141418;
-  --bg-3:      #1A1A22;
-  --border:    rgba(255,255,255,0.07);
-  --border-hi: rgba(58,155,213,0.3);
-  --blue:      #3A9BD5;
-  --blue-glow: rgba(58,155,213,0.15);
-  --violet:    #7B5EA7;
-  --gold:      #E8C86A;
-  --white:     #F0F0F5;
-  --muted:     #6B6B7E;
-  --text:      #C8C8D8;
-  --mono:      'JetBrains Mono', monospace;
-  --sans:      'Space Grotesk', sans-serif;
-}
-
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
-
-body{
-  font-family:var(--sans);
-  background:var(--bg);
-  color:var(--text);
-  overflow-x:hidden;
-  cursor:none;
-}
-
-/* ═══════════════════════════════════════════════
-   CUSTOM CURSOR
-═══════════════════════════════════════════════ */
-.cursor-dot{
-  width:8px;height:8px;
-  background:var(--blue);border-radius:50%;
-  position:fixed;top:0;left:0;
-  pointer-events:none;z-index:9999;
-  transform:translate(-50%,-50%);
-  transition:width .2s,height .2s,background .2s;
-}
-.cursor-ring{
-  width:36px;height:36px;
-  border:1.5px solid rgba(58,155,213,0.5);
-  border-radius:50%;
-  position:fixed;top:0;left:0;
-  pointer-events:none;z-index:9998;
-  transform:translate(-50%,-50%);
-  transition:width .3s,height .3s,border-color .3s;
-}
-.cursor-dot.hov{width:14px;height:14px;background:var(--gold)}
-.cursor-ring.hov{width:52px;height:52px;border-color:rgba(232,200,106,0.5)}
-
-/* ═══════════════════════════════════════════════
-   SCROLL PROGRESS
-═══════════════════════════════════════════════ */
-#sp{
-  position:fixed;top:0;left:0;height:2px;
-  width:0%;background:linear-gradient(90deg,var(--blue),var(--violet),var(--gold));
-  z-index:9997;transition:width .05s linear;
-}
-
-/* ═══════════════════════════════════════════════
-   NAV
-═══════════════════════════════════════════════ */
-nav{
-  position:fixed;top:0;left:0;right:0;
-  z-index:1000;
-  padding:20px 60px;
-  display:flex;align-items:center;justify-content:space-between;
-  background:rgba(13,13,15,0.8);
-  backdrop-filter:blur(24px);
-  -webkit-backdrop-filter:blur(24px);
-  border-bottom:1px solid var(--border);
-  transition:padding .3s;
-}
-nav.scrolled{padding:14px 60px}
-.nav-logo{
-  font-family:var(--mono);font-size:16px;font-weight:500;
-  color:var(--white);text-decoration:none;letter-spacing:.05em;
-}
-.nav-logo .accent{color:var(--blue)}
-.nav-links{display:flex;gap:36px;list-style:none}
-.nav-links a{
-  font-size:12px;letter-spacing:.15em;text-transform:uppercase;
-  color:var(--muted);text-decoration:none;
-  transition:color .25s;
-  font-family:var(--mono);
-}
-.nav-links a:hover{color:var(--white)}
-
-/* ═══════════════════════════════════════════════
-   HERO
-═══════════════════════════════════════════════ */
-#hero{
-  min-height:100vh;
-  display:grid;grid-template-columns:1fr 1fr;
-  align-items:center;
-  padding:120px 60px 80px;
-  position:relative;overflow:hidden;
-  gap:40px;
-}
-
-/* Noise grain overlay */
-#hero::before{
-  content:'';position:absolute;inset:0;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-  opacity:.5;pointer-events:none;z-index:0;
-}
-
-/* Ambient glow blobs */
-.glow-blob{
-  position:absolute;border-radius:50%;
-  filter:blur(120px);pointer-events:none;z-index:0;
-}
-.glow-blob-1{width:600px;height:600px;background:rgba(58,155,213,0.07);top:-100px;right:-100px}
-.glow-blob-2{width:400px;height:400px;background:rgba(123,94,167,0.06);bottom:-50px;left:20%}
-
-.hero-content{position:relative;z-index:1}
-
-.hero-eyebrow{
-  display:inline-flex;align-items:center;gap:10px;
-  font-family:var(--mono);font-size:11px;letter-spacing:.25em;
-  text-transform:uppercase;color:var(--blue);
-  margin-bottom:28px;
-  opacity:0;animation:fadeUp .7s .2s forwards;
-}
-.eyebrow-dot{
-  width:6px;height:6px;border-radius:50%;background:var(--blue);
-  animation:pulse-dot 2s ease-in-out infinite;
-}
-@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.6)}}
-
-.hero-name{
-  font-size:clamp(48px,7vw,88px);
-  font-weight:700;line-height:1;
-  color:var(--white);
-  margin-bottom:16px;
-  letter-spacing:-.02em;
-  opacity:0;animation:fadeUp .9s .4s forwards;
-}
-.hero-name .line2{
-  display:block;
-  background:linear-gradient(90deg,var(--blue),var(--violet));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;
-}
-
-.hero-role{
-  font-size:16px;color:var(--muted);font-weight:400;
-  margin-bottom:40px;line-height:1.7;
-  max-width:440px;
-  opacity:0;animation:fadeUp .8s .6s forwards;
-}
-
-.hero-btns{
-  display:flex;gap:16px;align-items:center;
-  opacity:0;animation:fadeUp .8s .8s forwards;
-}
-.btn-p{
-  padding:13px 32px;background:var(--blue);
-  color:#fff;font-family:var(--sans);font-size:13px;
-  font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-  border:none;cursor:none;text-decoration:none;
-  border-radius:2px;
-  position:relative;overflow:hidden;
-  transition:transform .2s,box-shadow .2s;
-  box-shadow:0 0 30px rgba(58,155,213,0);
-}
-.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(58,155,213,0.35)}
-.btn-o{
-  padding:13px 32px;background:transparent;
-  color:var(--white);font-family:var(--sans);font-size:13px;
-  font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-  border:1px solid var(--border-hi);cursor:none;text-decoration:none;
-  border-radius:2px;
-  transition:background .25s,border-color .25s;
-}
-.btn-o:hover{background:rgba(58,155,213,0.08);border-color:var(--blue)}
-
-/* ── TECH ICON CONSTELLATION ── */
-.tech-constellation{
-  position:relative;z-index:1;
-  width:100%;height:520px;
-  display:flex;align-items:center;justify-content:center;
-}
-
-.constellation-canvas{
-  position:relative;width:480px;height:480px;
-  max-width:100%;
-}
-
-/* Orbit rings */
-.orbit{
-  position:absolute;border-radius:50%;
-  border:1px solid rgba(58,155,213,0.1);
-  top:50%;left:50%;
-  transform:translate(-50%,-50%);
-}
-.orbit-1{width:180px;height:180px}
-.orbit-2{width:300px;height:300px;border-color:rgba(123,94,167,0.1)}
-.orbit-3{width:420px;height:420px;border-color:rgba(232,200,106,0.07)}
-
-/* Tech icons */
-.tech-icon{
-  position:absolute;
-  width:56px;height:56px;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--bg-2);
-  border:1px solid var(--border);
-  border-radius:12px;
-  font-size:10px;font-family:var(--mono);
-  color:var(--muted);font-weight:500;letter-spacing:.05em;
-  cursor:none;
-  transition:border-color .3s,color .3s,box-shadow .3s,transform .3s;
-  will-change:transform;
-}
-.tech-icon:hover{
-  border-color:var(--blue);color:var(--white);
-  box-shadow:0 0 20px rgba(58,155,213,0.2);
-  transform:scale(1.15) !important;
-  z-index:10;
-}
-.tech-icon svg{width:28px;height:28px;flex-shrink:0}
-
-/* Center logo */
-.center-logo{
-  position:absolute;top:50%;left:50%;
-  transform:translate(-50%,-50%);
-  width:72px;height:72px;
-  background:var(--bg-2);
-  border:1px solid var(--border-hi);
-  border-radius:16px;
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--mono);font-size:18px;font-weight:700;color:var(--blue);
-  box-shadow:0 0 40px rgba(58,155,213,0.15);
-  z-index:5;
-}
-
-/* ═══════════════════════════════════════════════
-   SECTION SHARED
-═══════════════════════════════════════════════ */
-.sec-label{
-  display:inline-flex;align-items:center;gap:10px;
-  font-family:var(--mono);font-size:10px;letter-spacing:.3em;
-  text-transform:uppercase;color:var(--blue);
-  margin-bottom:20px;
-}
-.sec-label::before{content:'';width:24px;height:1px;background:var(--blue)}
-
-.sec-heading{
-  font-size:clamp(36px,4vw,52px);font-weight:700;
-  color:var(--white);line-height:1.05;
-  letter-spacing:-.02em;margin-bottom:16px;
-}
-.sec-heading .accent{
-  background:linear-gradient(90deg,var(--blue),var(--violet));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;
-}
-
-.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s,transform .7s}
-.reveal.vis{opacity:1;transform:translateY(0)}
-.rd1{transition-delay:.1s}.rd2{transition-delay:.2s}.rd3{transition-delay:.3s}.rd4{transition-delay:.4s}
-
-/* ═══════════════════════════════════════════════
-   ABOUT
-═══════════════════════════════════════════════ */
-#about{
-  padding:120px 60px;
-  display:grid;grid-template-columns:1fr 1.2fr;
-  gap:80px;align-items:center;
-  position:relative;
-}
-#about::before{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(180deg,var(--bg) 0%,var(--bg-2) 50%,var(--bg) 100%);
-  z-index:0;
-}
-.about-inner{position:relative;z-index:1}
-
-.about-text{
-  font-size:15px;line-height:1.85;color:var(--text);
-  margin-bottom:20px;max-width:480px;
-}
-
-/* Skill bars */
-.skills-list{margin-top:40px;display:flex;flex-direction:column;gap:18px}
-.skill-row{display:flex;flex-direction:column;gap:8px}
-.skill-meta{display:flex;justify-content:space-between;align-items:center}
-.skill-name-txt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--white);font-weight:600}
-.skill-pct-txt{font-family:var(--mono);font-size:11px;color:var(--muted)}
-.skill-bar-bg{height:2px;background:var(--border);border-radius:2px;overflow:hidden}
-.skill-bar-fill{
-  height:100%;border-radius:2px;
-  background:linear-gradient(90deg,var(--blue),var(--violet));
-  width:0%;transition:width 1.2s cubic-bezier(.17,.67,.35,1);
-}
-
-/* About stats */
-.about-stats{
-  display:grid;grid-template-columns:1fr 1fr;gap:2px;
-  position:relative;z-index:1;
-}
-.stat-card{
-  background:var(--bg-2);border:1px solid var(--border);
-  padding:36px 32px;
-  transition:border-color .3s,background .3s;
-}
-.stat-card:hover{border-color:var(--border-hi);background:var(--bg-3)}
-.stat-card:nth-child(1){border-radius:12px 0 0 0}
-.stat-card:nth-child(2){border-radius:0 12px 0 0}
-.stat-card:nth-child(3){border-radius:0 0 0 12px}
-.stat-card:nth-child(4){border-radius:0 0 12px 0}
-.stat-num-big{
-  font-size:48px;font-weight:700;line-height:1;
-  color:var(--white);margin-bottom:8px;
-  font-family:var(--mono);
-}
-.stat-num-big .unit{font-size:24px;color:var(--blue)}
-.stat-desc{font-size:12px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
-
-/* ═══════════════════════════════════════════════
-   CLIENT LOGOS (marquee)
-═══════════════════════════════════════════════ */
-#clients{
-  padding:80px 0;
-  background:var(--bg-2);
-  border-top:1px solid var(--border);
-  border-bottom:1px solid var(--border);
-  overflow:hidden;
-}
-.clients-header{
-  text-align:center;margin-bottom:48px;padding:0 60px;
-}
-.clients-header p{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);font-family:var(--mono)}
-
-.marquee-wrap{position:relative;overflow:hidden}
-.marquee-wrap::before,.marquee-wrap::after{
-  content:'';position:absolute;top:0;bottom:0;width:120px;z-index:2;
-  pointer-events:none;
-}
-.marquee-wrap::before{left:0;background:linear-gradient(90deg,var(--bg-2),transparent)}
-.marquee-wrap::after{right:0;background:linear-gradient(-90deg,var(--bg-2),transparent)}
-
-.marquee-track{
-  display:flex;gap:0;
-  animation:marquee 24s linear infinite;
-  width:max-content;
-}
-.marquee-track:hover{animation-play-state:paused}
-
-@keyframes marquee{
-  from{transform:translateX(0)}
-  to{transform:translateX(-50%)}
-}
-
-.client-logo{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:10px;
-  padding:24px 40px;
-  border-right:1px solid var(--border);
-  min-width:180px;
-  transition:background .25s;
-  cursor:none;
-}
-.client-logo:hover{background:var(--bg-3)}
-.client-logo-icon{
-  width:48px;height:48px;
-  border-radius:10px;
-  display:flex;align-items:center;justify-content:center;
-  font-size:20px;
-  font-weight:700;font-family:var(--mono);
-}
-.client-logo-name{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:500}
-
-/* ═══════════════════════════════════════════════
-   EXPERIENCE FLOWCHART
-═══════════════════════════════════════════════ */
-#experience{
-  padding:120px 60px;
-  position:relative;overflow:hidden;
-}
-.exp-grid{
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:80px;align-items:start;
-  margin-top:60px;
-}
-
-/* Timeline */
-.timeline{position:relative;padding-left:32px}
-.timeline::before{
-  content:'';position:absolute;left:0;top:0;bottom:0;
-  width:1px;background:linear-gradient(to bottom,var(--blue),var(--violet),transparent);
-}
-.timeline-item{
-  position:relative;padding-bottom:48px;
-  opacity:0;transform:translateX(-20px);
-  transition:opacity .7s,transform .7s;
-}
-.timeline-item.vis{opacity:1;transform:translateX(0)}
-.timeline-item::before{
-  content:'';position:absolute;
-  left:-36px;top:6px;
-  width:10px;height:10px;border-radius:50%;
-  background:var(--bg);border:2px solid var(--blue);
-  box-shadow:0 0 10px rgba(58,155,213,0.5);
-  transition:border-color .3s,box-shadow .3s;
-}
-.timeline-item:hover::before{border-color:var(--gold);box-shadow:0 0 14px rgba(232,200,106,0.5)}
-.timeline-period{
-  font-family:var(--mono);font-size:10px;
-  letter-spacing:.2em;text-transform:uppercase;
-  color:var(--blue);margin-bottom:10px;
-}
-.timeline-role{font-size:20px;font-weight:700;color:var(--white);margin-bottom:4px}
-.timeline-company{
-  font-size:13px;color:var(--muted);margin-bottom:12px;
-  text-decoration:none;transition:color .2s;
-}
-.timeline-company:hover{color:var(--blue)}
-.timeline-desc{font-size:14px;line-height:1.8;color:var(--text)}
-.timeline-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.tag{
-  padding:4px 12px;font-size:10px;letter-spacing:.12em;
-  text-transform:uppercase;font-family:var(--mono);
-  background:rgba(58,155,213,0.08);
-  border:1px solid rgba(58,155,213,0.2);
-  color:var(--blue);border-radius:3px;
-  transition:background .2s,border-color .2s;
-}
-.tag:hover{background:rgba(58,155,213,0.15);border-color:var(--blue)}
-
-/* Flow diagram */
-.flow-diagram{position:relative}
-.flow-diagram-inner{
-  background:var(--bg-2);border:1px solid var(--border);
-  border-radius:12px;padding:32px;
-  position:sticky;top:100px;
-}
-.flow-title{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:24px}
-.flow-svg-wrap{width:100%;overflow:visible}
-
-/* ═══════════════════════════════════════════════
-   PROJECTS
-═══════════════════════════════════════════════ */
-#projects{
-  padding:120px 60px;
-  background:var(--bg-2);
-}
-.projects-grid{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:2px;margin-top:60px;
-}
-.project-card{
-  position:relative;overflow:hidden;
-  background:var(--bg-3);
-  aspect-ratio:4/3;
-  cursor:none;
-}
-.project-card:first-child{grid-column:span 2;aspect-ratio:21/8}
-.project-card-bg{
-  position:absolute;inset:0;
-  transition:transform .6s cubic-bezier(.77,0,.175,1);
-}
-.project-card:hover .project-card-bg{transform:scale(1.04)}
-.pc-1 .project-card-bg{background:linear-gradient(135deg,#060D1A 0%,#0D2140 50%,#1B4F8A 100%)}
-.pc-2 .project-card-bg{background:linear-gradient(135deg,#0F0A18 0%,#2D1B4A 50%,#5B3D8A 100%)}
-.pc-3 .project-card-bg{background:linear-gradient(135deg,#0A1510 0%,#1B3A28 50%,#2E7D52 100%)}
-.pc-4 .project-card-bg{background:linear-gradient(135deg,#18100A 0%,#3D2510 50%,#8A4F1B 100%)}
-
-.project-card-pattern{
-  position:absolute;inset:0;
-  background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0);
-  background-size:32px 32px;
-  pointer-events:none;
-}
-.project-card-content{
-  position:absolute;inset:0;
-  display:flex;flex-direction:column;
-  justify-content:flex-end;padding:36px;
-}
-.pc-num{
-  position:absolute;top:20px;right:28px;
-  font-family:var(--mono);font-size:11px;letter-spacing:.2em;
-  color:rgba(255,255,255,0.15);
-}
-.pc-tech{
-  font-family:var(--mono);font-size:10px;letter-spacing:.2em;
-  text-transform:uppercase;color:rgba(255,255,255,0.4);
-  margin-bottom:8px;
-}
-.pc-name{
-  font-size:clamp(20px,2.5vw,26px);font-weight:700;
-  color:#fff;line-height:1.2;margin-bottom:10px;
-  letter-spacing:-.01em;
-}
-.pc-desc{
-  font-size:13px;color:rgba(255,255,255,0.45);line-height:1.7;
-  max-height:0;overflow:hidden;
-  transition:max-height .4s ease,opacity .4s;
-  opacity:0;
-}
-.project-card:hover .pc-desc{max-height:80px;opacity:1}
-.pc-link{
-  display:inline-flex;align-items:center;gap:8px;
-  font-size:11px;letter-spacing:.15em;text-transform:uppercase;
-  color:var(--blue);text-decoration:none;margin-top:16px;
-  opacity:0;transform:translateY(8px);
-  transition:opacity .3s,transform .3s;
-  font-family:var(--mono);
-}
-.project-card:hover .pc-link{opacity:1;transform:translateY(0)}
-.pc-link svg{transition:transform .25s}
-.pc-link:hover svg{transform:translateX(4px)}
-
-/* Shimmer */
-.project-card::after{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,0.05) 50%,transparent 60%);
-  transform:translateX(-120%);pointer-events:none;
-  transition:transform .6s ease;
-}
-.project-card:hover::after{transform:translateX(120%)}
-
-/* ═══════════════════════════════════════════════
-   MODAL
-═══════════════════════════════════════════════ */
-.modal-overlay{
-  position:fixed;inset:0;
-  background:rgba(5,5,8,0.92);
-  backdrop-filter:blur(12px);
-  z-index:5000;
-  display:none;align-items:center;justify-content:center;
-  padding:24px;
-}
-.modal-overlay.active{display:flex}
-.modal{
-  background:var(--bg-2);border:1px solid var(--border);
-  max-width:660px;width:100%;
-  max-height:90vh;overflow-y:auto;
-  padding:56px;position:relative;border-radius:4px;
-  animation:modalIn .35s cubic-bezier(.77,0,.175,1);
-}
-@keyframes modalIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
-.modal-close{
-  position:absolute;top:20px;right:20px;
-  width:36px;height:36px;background:var(--bg-3);
-  color:var(--muted);border:1px solid var(--border);
-  border-radius:4px;font-size:16px;cursor:none;
-  display:flex;align-items:center;justify-content:center;
-  transition:color .2s,border-color .2s;
-}
-.modal-close:hover{color:var(--white);border-color:var(--border-hi)}
-.modal-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
-.modal-title{font-size:32px;font-weight:700;color:var(--white);line-height:1.15;margin-bottom:24px;letter-spacing:-.02em}
-.modal-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
-.modal-body{font-size:14px;line-height:1.85;color:var(--text)}
-.modal-body p{margin-bottom:14px}
-.modal-cta{
-  display:inline-flex;align-items:center;gap:10px;
-  margin-top:24px;padding:12px 26px;
-  background:var(--blue);color:#fff;
-  font-size:11px;letter-spacing:.2em;text-transform:uppercase;
-  text-decoration:none;border-radius:2px;font-family:var(--mono);
-  transition:background .2s,box-shadow .2s;
-}
-.modal-cta:hover{background:#2d86bc;box-shadow:0 8px 24px rgba(58,155,213,0.3)}
-
-/* ═══════════════════════════════════════════════
-   CONTACT
-═══════════════════════════════════════════════ */
-#contact{
-  padding:120px 60px;
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:80px;align-items:start;
-}
-.contact-links{display:flex;flex-direction:column;gap:1px;margin-top:40px}
-.c-link{
-  display:flex;align-items:center;gap:16px;
-  padding:20px 24px;background:var(--bg-2);
-  border:1px solid var(--border);
-  text-decoration:none;
-  transition:border-color .25s,background .25s;
-  margin-bottom:2px;
-}
-.c-link:hover{border-color:var(--border-hi);background:var(--bg-3)}
-.c-link-icon{
-  width:36px;height:36px;border-radius:6px;
-  background:rgba(58,155,213,0.1);border:1px solid rgba(58,155,213,0.2);
-  display:flex;align-items:center;justify-content:center;
-  font-size:15px;flex-shrink:0;
-}
-.c-link-lbl{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-family:var(--mono)}
-.c-link-val{font-size:14px;color:var(--white);margin-top:2px}
-
-/* Form */
-.contact-form{
-  background:var(--bg-2);border:1px solid var(--border);
-  border-radius:4px;padding:44px;
-}
-.form-title{font-size:22px;font-weight:700;color:var(--white);margin-bottom:28px}
-.fg{margin-bottom:20px}
-.fl{
-  display:block;font-family:var(--mono);font-size:10px;
-  letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
-  margin-bottom:8px;
-}
-.fi,.fta{
-  width:100%;padding:12px 14px;
-  background:var(--bg);border:1px solid var(--border);
-  border-radius:3px;
-  font-family:var(--sans);font-size:14px;color:var(--white);
-  outline:none;transition:border-color .25s;
-}
-.fi::placeholder,.fta::placeholder{color:var(--muted)}
-.fi:focus,.fta:focus{border-color:var(--blue)}
-.fta{resize:vertical;min-height:110px}
-.fb{
-  width:100%;padding:14px;
-  background:var(--blue);color:#fff;
-  font-family:var(--mono);font-size:12px;
-  letter-spacing:.2em;text-transform:uppercase;
-  border:none;border-radius:3px;cursor:none;
-  transition:background .2s,box-shadow .2s,transform .2s;
-}
-.fb:hover{background:#2d86bc;transform:translateY(-2px);box-shadow:0 8px 24px rgba(58,155,213,0.3)}
-
-/* ═══════════════════════════════════════════════
-   FOOTER
-═══════════════════════════════════════════════ */
-footer{
-  background:var(--bg-2);
-  border-top:1px solid var(--border);
-  padding:36px 60px;
-  display:flex;align-items:center;justify-content:space-between;
-}
-.footer-logo{font-family:var(--mono);font-size:15px;color:var(--white);text-decoration:none}
-.footer-logo .accent{color:var(--blue)}
-.footer-copy{font-size:12px;color:var(--muted);font-family:var(--mono)}
-
-/* ═══════════════════════════════════════════════
-   ANIMATIONS
-═══════════════════════════════════════════════ */
-@keyframes fadeUp{
-  from{opacity:0;transform:translateY(24px)}
-  to{opacity:1;transform:translateY(0)}
-}
-@keyframes floatIcon{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-12px)}
-}
-@keyframes floatIconRev{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(12px)}
-}
-@keyframes orbitSpin{
-  from{transform:translate(-50%,-50%) rotate(0deg)}
-  to{transform:translate(-50%,-50%) rotate(360deg)}
-}
-@keyframes orbitSpinRev{
-  from{transform:translate(-50%,-50%) rotate(0deg)}
-  to{transform:translate(-50%,-50%) rotate(-360deg)}
-}
-
-/* ═══════════════════════════════════════════════
-   RESPONSIVE
-═══════════════════════════════════════════════ */
-@media(max-width:900px){
-  nav{padding:16px 24px}
-  nav.scrolled{padding:12px 24px}
-  .nav-links{gap:16px}
-  .nav-links a{font-size:11px;letter-spacing:.1em}
-
-  #hero{grid-template-columns:1fr;padding:100px 24px 60px;gap:60px}
-  .hero-name{font-size:clamp(42px,12vw,72px)}
-  .tech-constellation{height:380px}
-  .constellation-canvas{width:340px;height:340px}
-  .orbit-1{width:130px;height:130px}
-  .orbit-2{width:220px;height:220px}
-  .orbit-3{width:310px;height:310px}
-  .tech-icon{width:44px;height:44px;font-size:9px}
-  .tech-icon svg{width:22px;height:22px}
-  .center-logo{width:58px;height:58px;font-size:15px}
-
-  #about{grid-template-columns:1fr;padding:80px 24px;gap:40px}
-  .about-stats{grid-template-columns:1fr 1fr}
-
-  #experience{padding:80px 24px}
-  .exp-grid{grid-template-columns:1fr;gap:40px}
-  .flow-diagram-inner{position:static}
-
-  #projects{padding:80px 24px}
-  .projects-grid{grid-template-columns:1fr}
-  .project-card:first-child{grid-column:span 1;aspect-ratio:4/3}
-
-  #clients{padding:60px 0}
-  .clients-header{padding:0 24px}
-
-  #contact{grid-template-columns:1fr;padding:80px 24px;gap:40px}
-  footer{flex-direction:column;gap:10px;text-align:center;padding:28px 24px}
-}
-
-@media(max-width:480px){
-  .about-stats{grid-template-columns:1fr}
-  .hero-btns{flex-direction:column;align-items:flex-start}
-  .tech-constellation{height:300px}
-  .constellation-canvas{width:280px;height:280px}
-  .orbit-1{width:100px;height:100px}
-  .orbit-2{width:180px;height:180px}
-  .orbit-3{width:260px;height:260px}
-}
-
-/* ── Reduced motion ── */
-@media(prefers-reduced-motion:reduce){
-  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
-}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manikanta Kambala | Full Stack Developer</title>
+<meta name="description" content="Manikanta Kambala is a full stack developer in Andhra Pradesh, India. He builds billing, inventory, POS and clinic software and the websites around it.">
+<meta property="og:title" content="Manikanta Kambala | Full Stack Developer">
+<meta property="og:description" content="Software that runs your business: billing, inventory, POS and clinic systems, plus the websites around them.">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div id="sp"></div>
-<div class="cursor-dot" id="cd"></div>
-<div class="cursor-ring" id="cr"></div>
+<a class="skip" href="#software">Skip to work</a>
 
-<!-- NAV -->
-<nav id="nav">
-  <a href="#hero" class="nav-logo">mk<span class="accent">.</span></a>
-  <ul class="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#experience">Experience</a></li>
-    <li><a href="#projects">Work</a></li>
-    <li><a href="#clients">Clients</a></li>
-    <li><a href="#contact">Contact</a></li>
+<header class="top" id="top">
+  <a class="brand" href="#">Manikanta Kambala</a>
+  <nav aria-label="Main">
+    <a href="#about">About</a>
+    <a href="#software">Software</a>
+    <a href="#websites">Websites</a>
+    <a href="#work">Experience</a>
+    <a href="#toolkit">Toolkit</a>
+    <a class="mail-btn" href="mailto:manikantakambala12@gmail.com">Email me</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="hero-copy">
+    <p class="badge"><span class="dot"></span>Open to new roles and projects</p>
+    <h1>Manikanta<br>Kambala<span class="period">.</span></h1>
+    <p class="tagline">I build the software that runs your business.</p>
+    <p class="lead">Full stack developer in Andhra Pradesh, India. Billing, inventory, point of sale and clinic software, plus the websites around it, built and deployed by one person from database to domain.</p>
+    <div class="hero-links">
+      <a class="btn dark" href="#software">See the software</a>
+      <a class="btn" href="https://www.linkedin.com/in/manikanta" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/manikanta298" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+
+  <aside class="receipt-wrap" aria-label="Summary of delivered work">
+    <div class="receipt">
+      <p class="r-title">Manikanta Kambala</p>
+      <p class="r-sub">Full Stack Developer<br>Andhra Pradesh, India</p>
+      <hr>
+      <p class="r-head"><span>Work delivered</span><span>Status</span></p>
+      <ul>
+        <li><span>GST inventory and warehouse</span><b>Built</b></li>
+        <li><span>Cafe point of sale</span><b>Live</b></li>
+        <li><span>Dental clinic software</span><b>Built</b></li>
+        <li><span>Logistics ERP</span><b>Live</b></li>
+        <li><span>Business websites x10</span><b>Live</b></li>
+      </ul>
+      <hr>
+      <p class="r-total"><span>Next project</span><span>Yours</span></p>
+      <p class="r-foot">manikantakambala12@gmail.com</p>
+      <div class="stamp">Open to work</div>
+      <div class="tear" aria-hidden="true"></div>
+    </div>
+  </aside>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>React</span><span>Next.js</span><span>Node.js</span><span>Express</span><span>MongoDB</span><span>MySQL</span><span>PostgreSQL</span><span>TypeScript</span><span>Tailwind CSS</span><span>Docker</span><span>Vercel</span>
+    <span>React</span><span>Next.js</span><span>Node.js</span><span>Express</span><span>MongoDB</span><span>MySQL</span><span>PostgreSQL</span><span>TypeScript</span><span>Tailwind CSS</span><span>Docker</span><span>Vercel</span>
+  </div>
+</div>
+
+<section class="sec about" id="about">
+  <div class="about-grid">
+    <h2>I turn business problems into reliable, well-designed web software.</h2>
+    <div>
+      <p>I'm a full stack developer with 2+ years of experience. I build billing and GST inventory systems, clinic management software, cafe POS and e-commerce platforms, plus websites for businesses. I handle the whole cycle: requirements, UI, REST APIs, database design, payment integration, hosting and deployment.</p>
+    </div>
+  </div>
+  <dl class="stats">
+    <div><dt>2+</dt><dd>Years of experience</dd></div>
+    <div><dt>4</dt><dd>Software products</dd></div>
+    <div><dt>10</dt><dd>Live websites</dd></div>
+    <div><dt>2</dt><dd>Companies</dd></div>
+  </dl>
+</section>
+
+<section class="sec" id="software">
+  <div class="sec-head">
+    <h2>Software</h2>
+    <p>Products with real users, logins, payments and reports. Each one is built from scratch, front to back. Select one to open it.</p>
+  </div>
+  <ul class="ledger">
+    <li>
+      <a href="https://github.com/manikanta298/primebiller-warehouse." target="_blank" rel="noopener">
+        <span class="num">01</span>
+        <div class="info">
+          <h3>PrimeBiller Warehouse</h3>
+          <p>GST inventory and warehouse management. Multi-godown stock, HSN and GST masters, sales orders, delivery challans, tax invoices, purchase orders, goods receipts, stock transfers, GSTR-1 reports, role-based access, e-way bill and WhatsApp or email notifications.</p>
+          <div class="tags"><i>React</i><i>TypeScript</i><i>Node.js</i><i>Express</i><i>MySQL</i><i>Docker</i></div>
+        </div>
+        <span class="go" aria-hidden="true">&#8599;</span>
+      </a>
+    </li>
+    <li>
+      <a href="https://utc-cafe.vercel.app" target="_blank" rel="noopener">
+        <span class="num">02</span>
+        <div class="info">
+          <h3>UTC Cafe POS</h3>
+          <p>Point of sale for a coffee cafe. Table sessions, invoicing, coupons, QR payments, live order updates, PDF and Excel reports.</p>
+          <div class="tags"><i>MongoDB</i><i>Express</i><i>React</i><i>Node.js</i><i>Socket.IO</i><i>Redis</i></div>
+        </div>
+        <span class="go" aria-hidden="true">&#8599;</span>
+      </a>
+    </li>
+    <li>
+      <a href="https://github.com/manikanta298/Dental-management-software" target="_blank" rel="noopener">
+        <span class="num">03</span>
+        <div class="info">
+          <h3>DentalERP</h3>
+          <p>Dental clinic management. Patient records, interactive dental chart, appointments, treatment plans, GST billing and a patient portal. Self-hosted with Docker.</p>
+          <div class="tags"><i>Next.js</i><i>Prisma</i><i>SQL</i><i>Docker</i></div>
+        </div>
+        <span class="go" aria-hidden="true">&#8599;</span>
+      </a>
+    </li>
+    <li>
+      <a href="https://eliphas-application.vercel.app" target="_blank" rel="noopener">
+        <span class="num">04</span>
+        <div class="info">
+          <h3>Eliphas LogiCore ERP</h3>
+          <p>Logistics and transport management. Vehicles, trips, diesel entries, invoices and contracts, with JWT login, role-based access and activity logs.</p>
+          <div class="tags"><i>MongoDB</i><i>Express</i><i>React</i><i>Node.js</i></div>
+        </div>
+        <span class="go" aria-hidden="true">&#8599;</span>
+      </a>
+    </li>
   </ul>
-</nav>
+</section>
 
-<!-- HERO -->
-<section id="hero">
-  <div class="glow-blob glow-blob-1"></div>
-  <div class="glow-blob glow-blob-2"></div>
-
-  <div class="hero-content">
-    <div class="hero-eyebrow">
-      <span class="eyebrow-dot"></span>
-      Available for work
-    </div>
-    <h1 class="hero-name">
-      Manikanta
-      <span class="line2">Kambala</span>
-    </h1>
-    <p class="hero-role">
-      Full Stack Developer &amp; UI/UX Designer crafting high-performance MERN applications and pixel-perfect interfaces — based in Andhra Pradesh, India.
-    </p>
-    <div class="hero-btns">
-      <a href="#projects" class="btn-p">View My Work</a>
-      <a href="#contact" class="btn-o">Get in Touch</a>
-    </div>
+<section class="sec dark" id="websites">
+  <div class="sec-head">
+    <h2>Live websites</h2>
+    <p>Business websites that are running today. Select one to visit it.</p>
   </div>
-
-  <!-- TECH CONSTELLATION -->
-  <div class="tech-constellation">
-    <div class="constellation-canvas" id="constCanvas">
-      <!-- Orbit rings -->
-      <div class="orbit orbit-1"></div>
-      <div class="orbit orbit-2"></div>
-      <div class="orbit orbit-3"></div>
-
-      <!-- Center -->
-      <div class="center-logo">MK</div>
-
-      <!-- Tech icons are injected by JS -->
-    </div>
+  <div class="cards">
+    <a class="card feature" href="https://new.hellokakinada.in" target="_blank" rel="noopener"><small>Local directory platform, Kakinada. Now building</small><h3>Hello Kakinada</h3><p>I am building the website and the mobile app together. The new version is live for preview now and will move to hellokakinada.in soon.</p><span>Visit new.hellokakinada.in</span></a>
+    <a class="card" href="https://jatasayurveda.com/" target="_blank" rel="noopener"><small>Ayurveda and e-commerce</small><h3>JATAS Ayurveda</h3><p>MERN store with admin panel, ICICI payment gateway and cash on delivery.</p><span>Visit site</span></a>
+    <a class="card" href="https://rrproperties.co.in/" target="_blank" rel="noopener"><small>Real estate</small><h3>RR Properties</h3><p>Business website for a real-estate brand.</p><span>Visit site</span></a>
+    <a class="card" href="https://www.zenaiz.com/" target="_blank" rel="noopener"><small>Education</small><h3>ZENAIZ</h3><p>Engineering internship platform website.</p><span>Visit site</span></a>
+    <a class="card" href="https://anish-dental-five.vercel.app/" target="_blank" rel="noopener"><small>Healthcare</small><h3>Anish Dental</h3><p>Dental care website presenting services and patient information.</p><span>Visit site</span></a>
+    <a class="card" href="https://beauty-parlour-website-ruby.vercel.app/" target="_blank" rel="noopener"><small>Beauty, Kakinada</small><h3>Miracle Unisex Salons</h3><p>Responsive beauty, spa and salon website.</p><span>Visit site</span></a>
+    <a class="card" href="https://gl-sports.vercel.app/" target="_blank" rel="noopener"><small>Sports</small><h3>GL Sports</h3><p>Sports-focused website experience.</p><span>Visit site</span></a>
+    <a class="card" href="https://eliphas-shipping-services.vercel.app/" target="_blank" rel="noopener"><small>Logistics</small><h3>Eliphas Shipping</h3><p>React and Tailwind shipping and logistics website.</p><span>Visit site</span></a>
+    <a class="card" href="https://edu-tech123-uzav.vercel.app/" target="_blank" rel="noopener"><small>Education</small><h3>Edu-Tech</h3><p>Education and learning platform website.</p><span>Visit site</span></a>
+    <a class="card" href="https://codematic-labs.vercel.app" target="_blank" rel="noopener"><small>Company</small><h3>Codematic Labs</h3><p>React 19 and TypeScript site with 34 prerendered, SEO-optimised pages.</p><span>Visit site</span></a>
+    <a class="card" href="https://generays.vercel.app" target="_blank" rel="noopener"><small>Company</small><h3>Generays</h3><p>React and Vite site with Razorpay payments and an SMTP enquiry form.</p><span>Visit site</span></a>
   </div>
 </section>
 
-<!-- ABOUT -->
-<section id="about">
-  <div class="about-inner">
-    <div class="sec-label reveal">About Me</div>
-    <h2 class="sec-heading reveal rd1">Creative Dev with<br/><span class="accent">Design Intuition</span></h2>
-    <p class="about-text reveal rd2">
-      I'm a Full Stack Developer (MERN) and UI/UX Designer bridging the gap between stunning design and robust engineering. I build web applications that are as beautiful as they are functional.
-    </p>
-    <p class="about-text reveal rd2">
-      From pixel-perfect React interfaces to scalable Node.js APIs, I craft end-to-end digital experiences that delight users and drive real results.
-    </p>
-    <div class="skills-list reveal rd3">
-      <div class="skill-row">
-        <div class="skill-meta"><span class="skill-name-txt">React.js / Next.js</span><span class="skill-pct-txt">95%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="95"></div></div>
-      </div>
-      <div class="skill-row">
-        <div class="skill-meta"><span class="skill-name-txt">Node.js / Express</span><span class="skill-pct-txt">90%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="90"></div></div>
-      </div>
-      <div class="skill-row">
-        <div class="skill-meta"><span class="skill-name-txt">MongoDB / Mongoose</span><span class="skill-pct-txt">88%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="88"></div></div>
-      </div>
-      <div class="skill-row">
-        <div class="skill-meta"><span class="skill-name-txt">Figma / UI/UX Design</span><span class="skill-pct-txt">92%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="92"></div></div>
-      </div>
-      <div class="skill-row">
-        <div class="skill-meta"><span class="skill-name-txt">Tailwind / Bootstrap</span><span class="skill-pct-txt">93%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="93"></div></div>
-      </div>
-    </div>
+<section class="sec" id="work">
+  <div class="sec-head">
+    <h2>Experience</h2>
   </div>
-  <div class="about-stats reveal rd2">
-    <div class="stat-card">
-      <div class="stat-num-big">2<span class="unit">+</span></div>
-      <div class="stat-desc">Years Experience</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num-big">5<span class="unit">+</span></div>
-      <div class="stat-desc">Live Projects</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num-big">3<span class="unit">+</span></div>
-      <div class="stat-desc">Client Companies</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num-big">10<span class="unit">+</span></div>
-      <div class="stat-desc">Happy Clients</div>
-    </div>
-  </div>
+  <ol class="jobs">
+    <li>
+      <time>May 2023 to now</time>
+      <div>
+        <h3>Full Stack Developer, <a href="https://codematic-labs.vercel.app" target="_blank" rel="noopener">Codematic Labs</a> and <a href="https://generays.vercel.app" target="_blank" rel="noopener">Generays</a></h3>
+        <p>I build full-stack applications and business software for restaurant, logistics, healthcare and service clients, and I built the company websites for both. I also handle deployment, hosting, domains and environment setup on Vercel and VPS servers.</p>
+      </div>
+    </li>
+    <li>
+      <time>Apr 2025 to now</time>
+      <div>
+        <h3>Front-End Developer and UI/UX Designer, <a href="https://trulyaim.com" target="_blank" rel="noopener">Trulyaim Technology</a></h3>
+        <p>I develop responsive React applications and turn Figma designs into pixel-accurate interfaces, which cuts the handoff time between design and development.</p>
+      </div>
+    </li>
+  </ol>
 </section>
 
-<!-- CLIENT LOGOS -->
-<section id="clients">
-  <div class="clients-header reveal">
-    <p>Trusted by forward-thinking businesses</p>
+<section class="sec" id="toolkit">
+  <div class="sec-head">
+    <h2>The toolbox</h2>
   </div>
-  <div class="marquee-wrap">
-    <div class="marquee-track" id="marqueeTrack">
-      <!-- Injected by JS -->
-    </div>
-  </div>
+  <dl class="tools">
+    <div><dt>Frontend</dt><dd>React, Next.js, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, Bootstrap, TanStack Query</dd></div>
+    <div><dt>Backend</dt><dd>Node.js, Express, REST APIs, JWT authentication, role-based access, Prisma, Mongoose, Zod</dd></div>
+    <div><dt>Databases</dt><dd>MySQL, PostgreSQL, MongoDB, SQL</dd></div>
+    <div><dt>Deploy and tools</dt><dd>Vercel, VPS hosting, Nginx, Docker (basic), Git, GitHub, Figma, Razorpay, Cloudinary</dd></div>
+  </dl>
 </section>
 
-<!-- EXPERIENCE + FLOW -->
-<section id="experience">
-  <div class="sec-label reveal">Work History</div>
-  <h2 class="sec-heading reveal rd1">Professional <span class="accent">Experience</span></h2>
+</main>
 
-  <div class="exp-grid">
-    <!-- Timeline -->
-    <div class="timeline">
-      <div class="timeline-item reveal">
-        <div class="timeline-period">May 2023 — Present</div>
-        <div class="timeline-role">Full Stack Developer (MERN)</div>
-        <a href="https://generays.com" target="_blank" class="timeline-company">Generays — Freelancer</a>
-        <p class="timeline-desc">Designed and developed full-stack web applications using the MERN stack. Built RESTful APIs, responsive React interfaces, and delivered production-ready solutions for multiple clients across restaurant, logistics, and service industries.</p>
-        <div class="timeline-tags">
-          <span class="tag">MongoDB</span><span class="tag">Express.js</span>
-          <span class="tag">React.js</span><span class="tag">Node.js</span>
-          <span class="tag">REST API</span><span class="tag">Docker</span>
-        </div>
-      </div>
-      <div class="timeline-item reveal rd1">
-        <div class="timeline-period">Apr 2025 — Present</div>
-        <div class="timeline-role">Front-End Developer &amp; UI/UX Designer</div>
-        <a href="https://trulyaim.com" target="_blank" class="timeline-company">Trulyaim Technology</a>
-        <p class="timeline-desc">Developed dynamic, responsive web applications using React.js, HTML5, CSS3 and Bootstrap. Translated Figma wireframes into pixel-perfect code, improving visual consistency and reducing design-to-dev handoff time significantly.</p>
-        <div class="timeline-tags">
-          <span class="tag">React.js</span><span class="tag">Figma</span>
-          <span class="tag">Bootstrap</span><span class="tag">CSS3</span><span class="tag">Vite</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Flow Diagram -->
-    <div class="flow-diagram reveal rd2">
-      <div class="flow-diagram-inner">
-        <div class="flow-title">// Project Flow Diagram</div>
-        <div class="flow-svg-wrap">
-          <svg viewBox="0 0 320 540" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
-            <defs>
-              <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L8,3 z" fill="#3A9BD5" opacity=".7"/>
-              </marker>
-              <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#3A9BD5"/>
-                <stop offset="100%" stop-color="#7B5EA7"/>
-              </linearGradient>
-            </defs>
-
-            <!-- Vertical spine -->
-            <line x1="160" y1="52" x2="160" y2="498" stroke="url(#lineGrad)" stroke-width="1.5" opacity=".25" stroke-dasharray="4,4"/>
-
-            <!-- Node 1: Discovery -->
-            <g class="flow-node" transform="translate(160,52)">
-              <rect x="-68" y="-20" width="136" height="40" rx="4" fill="#141418" stroke="#3A9BD5" stroke-width="1" opacity=".8"/>
-              <text x="0" y="5" text-anchor="middle" fill="#3A9BD5" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing=".1em">01 · DISCOVERY</text>
-            </g>
-            <line x1="160" y1="72" x2="160" y2="108" stroke="#3A9BD5" stroke-width="1.5" opacity=".5" marker-end="url(#arr)"/>
-
-            <!-- Node 2: Design -->
-            <g transform="translate(160,128)">
-              <rect x="-68" y="-20" width="136" height="40" rx="4" fill="#141418" stroke="#7B5EA7" stroke-width="1" opacity=".8"/>
-              <text x="0" y="5" text-anchor="middle" fill="#7B5EA7" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing=".1em">02 · DESIGN</text>
-            </g>
-            <line x1="160" y1="148" x2="160" y2="182" stroke="#7B5EA7" stroke-width="1.5" opacity=".5" marker-end="url(#arr)"/>
-
-            <!-- Node 3: Development -->
-            <g transform="translate(160,202)">
-              <rect x="-78" y="-20" width="156" height="40" rx="4" fill="#141418" stroke="#3A9BD5" stroke-width="1.5"/>
-              <text x="0" y="5" text-anchor="middle" fill="#3A9BD5" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" letter-spacing=".1em">03 · DEVELOPMENT</text>
-            </g>
-            <!-- Sub-branches from Development -->
-            <line x1="160" y1="222" x2="160" y2="248" stroke="#3A9BD5" stroke-width="1" opacity=".3"/>
-            <line x1="72" y1="248" x2="248" y2="248" stroke="#3A9BD5" stroke-width="1" opacity=".2"/>
-            <line x1="72" y1="248" x2="72" y2="272" stroke="#3A9BD5" stroke-width="1" opacity=".3" marker-end="url(#arr)"/>
-            <line x1="248" y1="248" x2="248" y2="272" stroke="#3A9BD5" stroke-width="1" opacity=".3" marker-end="url(#arr)"/>
-            <!-- Sub-node: Frontend -->
-            <g transform="translate(72,286)">
-              <rect x="-48" y="-14" width="96" height="28" rx="3" fill="#0D1A26" stroke="#3A9BD5" stroke-width="1" opacity=".6"/>
-              <text x="0" y="4" text-anchor="middle" fill="#3A9BD5" font-family="JetBrains Mono,monospace" font-size="9" opacity=".8">FRONTEND</text>
-            </g>
-            <!-- Sub-node: Backend -->
-            <g transform="translate(248,286)">
-              <rect x="-48" y="-14" width="96" height="28" rx="3" fill="#1A0D26" stroke="#7B5EA7" stroke-width="1" opacity=".6"/>
-              <text x="0" y="4" text-anchor="middle" fill="#7B5EA7" font-family="JetBrains Mono,monospace" font-size="9" opacity=".8">BACKEND</text>
-            </g>
-            <!-- Merge lines back -->
-            <line x1="72" y1="300" x2="72" y2="326" stroke="#3A9BD5" stroke-width="1" opacity=".25"/>
-            <line x1="248" y1="300" x2="248" y2="326" stroke="#7B5EA7" stroke-width="1" opacity=".25"/>
-            <line x1="72" y1="326" x2="248" y2="326" stroke="#3A9BD5" stroke-width="1" opacity=".15"/>
-            <line x1="160" y1="326" x2="160" y2="354" stroke="#3A9BD5" stroke-width="1.5" opacity=".4" marker-end="url(#arr)"/>
-
-            <!-- Node 4: Testing -->
-            <g transform="translate(160,374)">
-              <rect x="-68" y="-20" width="136" height="40" rx="4" fill="#141418" stroke="#E8C86A" stroke-width="1" opacity=".8"/>
-              <text x="0" y="5" text-anchor="middle" fill="#E8C86A" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing=".1em">04 · TESTING</text>
-            </g>
-            <line x1="160" y1="394" x2="160" y2="426" stroke="#E8C86A" stroke-width="1.5" opacity=".5" marker-end="url(#arr)"/>
-
-            <!-- Node 5: Deployment -->
-            <g transform="translate(160,446)">
-              <rect x="-72" y="-20" width="144" height="40" rx="4" fill="#141418" stroke="#2E7D52" stroke-width="1" opacity=".8"/>
-              <text x="0" y="5" text-anchor="middle" fill="#4ACA82" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing=".1em">05 · DEPLOY</text>
-            </g>
-            <line x1="160" y1="466" x2="160" y2="496" stroke="#4ACA82" stroke-width="1.5" opacity=".5" marker-end="url(#arr)"/>
-
-            <!-- Node 6: Live -->
-            <g transform="translate(160,510)">
-              <circle cx="0" cy="0" r="14" fill="#0D2218" stroke="#4ACA82" stroke-width="1.5"/>
-              <circle cx="0" cy="0" r="5" fill="#4ACA82">
-                <animate attributeName="r" values="5;7;5" dur="2s" repeatCount="indefinite"/>
-                <animate attributeName="opacity" values="1;.5;1" dur="2s" repeatCount="indefinite"/>
-              </circle>
-            </g>
-            <text x="182" y="514" fill="#4ACA82" font-family="JetBrains Mono,monospace" font-size="9" opacity=".7">LIVE</text>
-
-            <!-- Labels on left -->
-            <text x="12" y="56" fill="#3A9BD5" font-family="JetBrains Mono,monospace" font-size="8" opacity=".4">client brief</text>
-            <text x="12" y="132" fill="#7B5EA7" font-family="JetBrains Mono,monospace" font-size="8" opacity=".4">figma / ux</text>
-            <text x="12" y="206" fill="#3A9BD5" font-family="JetBrains Mono,monospace" font-size="8" opacity=".4">mern stack</text>
-            <text x="12" y="378" fill="#E8C86A" font-family="JetBrains Mono,monospace" font-size="8" opacity=".4">qa / review</text>
-            <text x="12" y="450" fill="#4ACA82" font-family="JetBrains Mono,monospace" font-size="8" opacity=".4">vercel / vps</text>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PROJECTS -->
-<section id="projects">
-  <div class="sec-label reveal">Selected Work</div>
-  <h2 class="sec-heading reveal rd1">Featured <span class="accent">Projects</span></h2>
-
-  <div class="projects-grid">
-    <div class="project-card pc-1 reveal" onclick="openM('eliphas')">
-      <div class="project-card-bg"></div>
-      <div class="project-card-pattern"></div>
-      <div class="project-card-content">
-        <div class="pc-num">01</div>
-        <div class="pc-tech">MERN Stack · Full Stack · Real-time</div>
-        <div class="pc-name">Eliphas Port Manager System</div>
-        <div class="pc-desc">Full-stack billing software Port Manager .</div>
-        <a class="pc-link" href="https://eliphas-application.vercel.app" target="_blank" onclick="event.stopPropagation()">
-          Live Site
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
-
-    <div class="project-card pc-2 reveal rd1" onclick="openM('utc')">
-      <div class="project-card-bg"></div>
-      <div class="project-card-pattern"></div>
-      <div class="project-card-content">
-        <div class="pc-num">02</div>
-        <div class="pc-tech">MERN Stack · Full Stack</div>
-        <div class="pc-name">UTC Café — Coffee Platform</div>
-        <div class="pc-desc">Full-stack café management web app with dynamic menu, real-time ordering, and responsive design optimised for mobile users.</div>
-        <a class="pc-link" href="https://utc-cafe.vercel.app" target="_blank" onclick="event.stopPropagation()">
-          Live Site
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
-
-    <div class="project-card pc-3 reveal rd2" onclick="openM('caf')">
-      <div class="project-card-bg"></div>
-      <div class="project-card-pattern"></div>
-      <div class="project-card-content">
-        <div class="pc-num">03</div>
-        <div class="pc-tech">React.js · Node.js · REST API</div>
-        <div class="pc-name">CAF Info — Billing & QR Menu System</div>
-        <div class="pc-desc">Full-stack web platform with React.js frontend consuming a dedicated REST API backend with seamless data integration.</div>
-        <a class="pc-link" href="https://caf-info-frontend.vercel.app" target="_blank" onclick="event.stopPropagation()">
-          Live Site
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
-
-    <div class="project-card pc-4 reveal rd3" onclick="openM('ship')">
-      <div class="project-card-bg"></div>
-      <div class="project-card-pattern"></div>
-      <div class="project-card-content">
-        <div class="pc-num">04</div>
-        <div class="pc-tech">React.js · Tailwind CSS</div>
-        <div class="pc-name">Eliphas Shipping Services</div>
-        <div class="pc-desc">Responsive shipping services website with interactive UI components, service sections, and contact forms optimised for all devices.</div>
-        <a class="pc-link" href="https://eliphas-shipping-services.vercel.app" target="_blank" onclick="event.stopPropagation()">
-          Live Site
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MODALS -->
-<div class="modal-overlay" id="m-eliphas" onclick="closeM(event,'eliphas')">
-  <div class="modal">
-    <button class="modal-close" onclick="forceClose('eliphas')">✕</button>
-    <div class="modal-lbl">Project 01 · MERN Stack</div>
-    <h2 class="modal-title">Eliphas — Billing &amp; QR Menu System</h2>
-    <div class="modal-tags">
-      <span class="tag">MongoDB</span><span class="tag">Express.js</span>
-      <span class="tag">React.js</span><span class="tag">Node.js</span><span class="tag">REST API</span>
-    </div>
-    <div class="modal-body">
-      <p>A full-stack billing software built with the MERN stack, featuring QR-based menu scanning and a live kitchen order management dashboard.</p>
-      <p>Real-time order flow from customer QR menu scanning through to kitchen display, streamlining restaurant operations end-to-end. Secure billing and invoice generation with dynamic data management.</p>
-    </div>
-    <a href="https://eliphas-application.vercel.app" target="_blank" class="modal-cta">
-      Visit Live Site
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
-  </div>
-</div>
-<div class="modal-overlay" id="m-utc" onclick="closeM(event,'utc')">
-  <div class="modal">
-    <button class="modal-close" onclick="forceClose('utc')">✕</button>
-    <div class="modal-lbl">Project 02 · MERN Stack</div>
-    <h2 class="modal-title">UTC Café — Coffee Cafe Platform</h2>
-    <div class="modal-tags">
-      <span class="tag">MongoDB</span><span class="tag">Express.js</span>
-      <span class="tag">React.js</span><span class="tag">Node.js</span>
-    </div>
-    <div class="modal-body">
-      <p>A full-stack coffee café web application using the MERN stack. Features dynamic menu display, responsive layout, and smooth navigation throughout.</p>
-      <p>Reusable React components and Hooks for efficient state management. Designed with a modern dark aesthetic for optimal customer engagement and fast loading on mobile.</p>
-    </div>
-    <a href="https://utc-cafe.vercel.app" target="_blank" class="modal-cta">
-      Visit Live Site
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
-  </div>
-</div>
-<div class="modal-overlay" id="m-caf" onclick="closeM(event,'caf')">
-  <div class="modal">
-    <button class="modal-close" onclick="forceClose('caf')">✕</button>
-    <div class="modal-lbl">Project 03 · Full Stack</div>
-    <h2 class="modal-title">CAF Info — Web Development Platform</h2>
-    <div class="modal-tags">
-      <span class="tag">React.js</span><span class="tag">Node.js</span>
-      <span class="tag">REST API</span><span class="tag">JavaScript</span>
-    </div>
-    <div class="modal-body">
-      <p>A full-stack web platform with a React.js frontend consuming a dedicated REST API backend. End-to-end data flow with robust API integration.</p>
-      <p>Responsive UI designed for seamless user experience across all devices, with efficient state management and optimised performance.</p>
-    </div>
-    <a href="https://caf-info-frontend.vercel.app" target="_blank" class="modal-cta">
-      Visit Live Site
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
-  </div>
-</div>
-<div class="modal-overlay" id="m-ship" onclick="closeM(event,'ship')">
-  <div class="modal">
-    <button class="modal-close" onclick="forceClose('ship')">✕</button>
-    <div class="modal-lbl">Project 04 · Front-End</div>
-    <h2 class="modal-title">Eliphas Shipping Services</h2>
-    <div class="modal-tags">
-      <span class="tag">React.js</span><span class="tag">Tailwind CSS</span><span class="tag">JavaScript</span>
-    </div>
-    <div class="modal-body">
-      <p>A fully responsive shipping services website built with React.js and Tailwind CSS, optimised for all screen sizes and devices.</p>
-      <p>Clean service sections, contact forms, and interactive UI components designed to maximise customer engagement and ease of navigation.</p>
-    </div>
-    <a href="https://eliphas-shipping-services.vercel.app" target="_blank" class="modal-cta">
-      Visit Live Site
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
-  </div>
-</div>
-
-<!-- CONTACT -->
-<section id="contact">
-  <div>
-    <div class="sec-label reveal">Let's Connect</div>
-    <h2 class="sec-heading reveal rd1">Get In <span class="accent">Touch</span></h2>
-    <p class="about-text reveal rd2" style="max-width:400px;margin-top:16px">
-      Open to freelance projects, full-time roles, and exciting collaborations. Let's build something extraordinary together.
-    </p>
-    <div class="contact-links reveal rd3">
-      <a href="mailto:manikantakambala12@gmail.com" class="c-link">
-        <div class="c-link-icon">✉</div>
-        <div><div class="c-link-lbl">Email</div><div class="c-link-val">manikantakambala12@gmail.com</div></div>
-      </a>
-      <a href="tel:+919553963678" class="c-link">
-        <div class="c-link-icon">✆</div>
-        <div><div class="c-link-lbl">Phone</div><div class="c-link-val">+91 95539 63678</div></div>
-      </a>
-      <a href="https://generays.com" target="_blank" class="c-link">
-        <div class="c-link-icon">⌘</div>
-        <div><div class="c-link-lbl">Website</div><div class="c-link-val">generays.com</div></div>
-      </a>
-      <a href="https://linkedin.com" target="_blank" class="c-link">
-        <div class="c-link-icon">in</div>
-        <div><div class="c-link-lbl">LinkedIn</div><div class="c-link-val">linkedin.com/in/manikanta</div></div>
-      </a>
-    </div>
-  </div>
-  <div class="contact-form reveal rd2">
-    <div class="form-title">Send a Message</div>
-    <div class="fg"><label class="fl">Your Name</label><input type="text" class="fi" placeholder="John Doe"/></div>
-    <div class="fg"><label class="fl">Email Address</label><input type="email" class="fi" placeholder="john@example.com"/></div>
-    <div class="fg"><label class="fl">Message</label><textarea class="fta" placeholder="Tell me about your project..."></textarea></div>
-    <button class="fb">Send Message →</button>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <a href="#hero" class="footer-logo">mk<span class="accent">.</span></a>
-  <span class="footer-copy">© 2025 Manikanta Kambala · All rights reserved</span>
-  <span class="footer-copy">Full Stack Developer · Andhra Pradesh, India</span>
+<footer class="contact" id="contact">
+  <h2>Have software to build?<br>Write to me.</h2>
+  <a class="big-mail" href="mailto:manikantakambala12@gmail.com">manikantakambala12@gmail.com</a>
+  <p class="reach"><a href="tel:+919553963678">+91 95539 63678</a> <a href="https://www.linkedin.com/in/manikanta" target="_blank" rel="noopener">LinkedIn</a> <a href="https://github.com/manikanta298" target="_blank" rel="noopener">GitHub</a></p>
+  <p class="legal">&copy; <span id="yr">2026</span> Manikanta Kambala</p>
 </footer>
 
-<script>
-/* ══════════════════════════════════════════
-   PERF: all JS deferred via requestIdleCallback
-══════════════════════════════════════════ */
-const ric = window.requestIdleCallback || (cb => setTimeout(cb, 50));
-
-/* ── CURSOR ── */
-const cd = document.getElementById('cd');
-const cr = document.getElementById('cr');
-let mx=0,my=0,rrx=0,rry=0;
-document.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY }, {passive:true});
-(function animC(){
-  cd.style.cssText = `left:${mx}px;top:${my}px`;
-  rrx += (mx-rrx)*0.1; rry += (my-rry)*0.1;
-  cr.style.cssText = `left:${rrx}px;top:${rry}px`;
-  requestAnimationFrame(animC);
-})();
-document.querySelectorAll('a,button,.project-card,.stat-card,.c-link,.timeline-item,.client-logo').forEach(el=>{
-  el.addEventListener('mouseenter',()=>{ cd.classList.add('hov'); cr.classList.add('hov') });
-  el.addEventListener('mouseleave',()=>{ cd.classList.remove('hov'); cr.classList.remove('hov') });
-});
-
-/* ── SCROLL PROGRESS + NAV ── */
-const sp = document.getElementById('sp');
-const nav = document.getElementById('nav');
-window.addEventListener('scroll',()=>{
-  const pct = window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;
-  sp.style.width = pct+'%';
-  nav.classList.toggle('scrolled', window.scrollY > 60);
-},{passive:true});
-
-/* ══════════════════════════════════════════
-   TECH CONSTELLATION — SVG logo icons
-══════════════════════════════════════════ */
-ric(()=>{
-  const canvas = document.getElementById('constCanvas');
-  if (!canvas) return;
-
-  /* Inline SVG paths for each tech logo */
-  const SVGS = {
-    React: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="12" cy="12" r="2.139" fill="#61DAFB"/>
-      <g stroke="#61DAFB" stroke-width="1.1" fill="none">
-        <ellipse rx="7.5" ry="2.85" cx="12" cy="12"/>
-        <ellipse rx="7.5" ry="2.85" cx="12" cy="12" transform="rotate(60 12 12)"/>
-        <ellipse rx="7.5" ry="2.85" cx="12" cy="12" transform="rotate(120 12 12)"/>
-      </g>
-    </svg>`,
-
-    Node: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#6CC24A" d="M12 1.85L2 7.23v9.54L12 22.15l10-5.38V7.23L12 1.85zm0 2.3l7.5 4.04-7.5 4.03-7.5-4.03L12 4.15zm-8.5 5.38l7.5 4.04v8.06l-7.5-4.03V9.53zm9.5 12.1v-8.06l7.5-4.04v8.07l-7.5 4.03z"/>
-    </svg>`,
-
-    Mongo: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#47A248" d="M17.193 9.555c-1.264-5.58-4.252-7.414-4.573-8.115-.28-.394-.53-.954-.735-1.44-.036.495-.055.685-.523 1.184-.723.566-4.438 3.682-4.74 10.02-.282 5.912 4.27 9.435 4.888 9.884l.07.05A73.49 73.49 0 0111.91 24h.481c.114-1.032.284-2.056.51-3.07.417-.296 5.352-3.756 4.29-11.375z"/>
-    </svg>`,
-
-    Express: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#aaaaaa" d="M24 18.588a1.529 1.529 0 01-1.895-.72l-3.45-4.771-.5-.667-4.003 5.444a1.466 1.466 0 01-1.802.708l5.158-6.92-4.798-6.251a1.595 1.595 0 011.9.666l3.576 4.83 3.596-4.81a1.435 1.435 0 011.788-.668L21.708 7.9l-2.522 3.283a.666.666 0 000 .994l4.804 6.412zM.002 11.576l.42-2.075c1.154-4.103 5.858-5.81 9.094-3.27 1.895 1.489 2.368 3.597 2.275 5.973H1.116C.943 16.447 4.005 19.009 7.92 17.7a4.078 4.078 0 002.582-2.876c.207-.666.548-.78 1.174-.588a5.417 5.417 0 01-2.589 3.957 6.272 6.272 0 01-7.306-.933 6.575 6.575 0 01-1.64-3.284c-.045-.353-.074-.706-.139-1.4zm1.180-1.324h7.466c-.159-3.595-2.464-5.415-5.062-4.776-1.85.468-3.055 2.02-2.404 4.776z"/>
-    </svg>`,
-
-    Figma: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#F24E1E" d="M8 24c2.208 0 4-1.792 4-4v-4H8c-2.208 0-4 1.792-4 4s1.792 4 4 4z"/>
-      <path fill="#FF7262" d="M4 12c0-2.208 1.792-4 4-4h4v8H8c-2.208 0-4-1.792-4-4z"/>
-      <path fill="#A259FF" d="M4 4c0-2.208 1.792-4 4-4h4v8H8C5.792 8 4 6.208 4 4z"/>
-      <path fill="#1ABCFE" d="M12 0h4c2.208 0 4 1.792 4 4s-1.792 4-4 4h-4V0z"/>
-      <path fill="#0ACF83" d="M20 12c0 2.208-1.792 4-4 4s-4-1.792-4-4 1.792-4 4-4 4 1.792 4 4z"/>
-    </svg>`,
-
-    Vite: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#BD34FE" d="M21.115 2.454L12.44 18.893a.39.39 0 01-.688.005L2.882 2.46a.39.39 0 01.403-.573l8.86 1.638a.39.39 0 00.141 0l8.432-1.636a.39.39 0 01.397.565z"/>
-      <path fill="#FF3E00" d="M16.014.08l-5.91 1.168a.19.19 0 00-.155.181l-.348 5.849a.19.19 0 00.216.199l1.624-.198a.19.19 0 01.215.232l-.48 2.359a.19.19 0 00.233.225l1-.241a.19.19 0 01.232.226l-.764 3.694c-.048.233.259.36.39.16l.087-.134 4.786-9.553a.19.19 0 00-.172-.277l-1.673.16a.19.19 0 01-.208-.232l.547-2.38A.19.19 0 0016.014.08z"/>
-    </svg>`,
-
-    Tailwind: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#38BDF8" d="M12.001 4.8c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624C13.666 10.618 15.027 12 18.001 12c3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C16.337 6.182 14.976 4.8 12.001 4.8zm-6 7.2c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624 1.177 1.194 2.538 2.576 5.512 2.576 3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C10.337 13.382 8.976 12 6.001 12z"/>
-    </svg>`,
-
-    Git: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#F05032" d="M23.546 10.93L13.067.452a1.55 1.55 0 00-2.188 0L8.708 2.627l2.76 2.76a1.838 1.838 0 012.327 2.341l2.658 2.66a1.838 1.838 0 11-1.103 1.034l-2.48-2.48v6.511a1.838 1.838 0 11-1.51-.062V9.367a1.838 1.838 0 01-.997-2.416L7.614 4.29 .45 11.453a1.55 1.55 0 000 2.188l10.48 10.478a1.55 1.55 0 002.186 0l10.43-10.428a1.55 1.55 0 000-2.187"/>
-    </svg>`,
-
-    Docker: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#2496ED" d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.185-.186h-2.12a.186.186 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.92 0h2.12a.186.186 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.184.185m24.143 1.674c-.456-1.405-1.783-2.338-3.383-2.338-.228 0-.455.016-.677.065a3.616 3.616 0 00-3.205-2.033c-.226 0-.443.033-.653.084-.605-1.294-1.936-2.219-3.47-2.219-2.129 0-3.854 1.729-3.854 3.862 0 .065.004.129.006.193H2.465c-1.363 0-2.465 1.109-2.465 2.478 0 1.369 1.102 2.479 2.465 2.479h18.692c1.372 0 2.486-1.116 2.486-2.488 0-.199-.025-.39-.07-.573"/>
-    </svg>`,
-
-    Vercel: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#eeeeee" d="M24 22.525H0l12-21.05 12 21.05z"/>
-    </svg>`,
-
-    JS: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#F7DF1E" d="M0 0h24v24H0z"/>
-      <path d="M6.426 18.986c.525.878 1.224 1.522 2.443 1.522 1.028 0 1.685-.513 1.685-1.222 0-.848-.674-1.149-1.808-1.644l-.62-.267c-1.79-.762-2.978-1.718-2.978-3.737 0-1.86 1.42-3.276 3.637-3.276 1.578 0 2.712.548 3.526 1.98l-1.93 1.237c-.425-.76-.883-1.059-1.596-1.059-.727 0-1.188.46-1.188 1.059 0 .742.461 1.043 1.527 1.503l.619.266c2.109.905 3.297 1.827 3.297 3.9 0 2.236-1.754 3.46-4.113 3.46-2.306 0-3.798-1.1-4.525-2.539l2.024-1.183zm8.603.168c.381.675.726 1.247 1.554 1.247.794 0 1.293-.31 1.293-1.515v-8.18h2.373v8.2c0 2.499-1.466 3.636-3.606 3.636-1.933 0-3.052-1.001-3.623-2.207l2.009-1.181z"/>
-    </svg>`,
-
-    HTML5: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#E34F26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/>
-    </svg>`,
-
-    CSS3: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#1572B6" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm17.09 4.413L5.41 4.41l.213 2.622 10.125.002-.255 2.716h-6.64l.24 2.573h6.182l-.366 3.523-2.91.804-2.956-.81-.188-2.11h-2.61l.29 3.855L12 19.288l5.373-1.53L18.59 4.414z"/>
-    </svg>`,
-
-    REST: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#6B7EA6" d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 1.5a8.5 8.5 0 110 17 8.5 8.5 0 010-17zM8 9.5v1.25H6.5V9.5H8zm0 2.5v1.25H6.5V12H8zm9.5-2.5v1.25H9.5V9.5h8zm0 2.5v1.25H9.5V12h8zm-4 2.5v1.25h-4V14.5h4z"/>
-    </svg>`,
-
-    Redux: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#764ABC" d="M16.634 16.504c.87-.075 1.543-.84 1.5-1.754-.043-.914-.796-1.648-1.709-1.648h-.061a1.71 1.71 0 00-1.648 1.769c.043.463.238.883.534 1.19-1.131 2.263-2.874 3.917-5.482 5.303-1.756.94-3.596 1.283-5.437.97-1.497-.255-2.671-.99-3.393-2.149-.948-1.569-1.04-3.255-.255-4.944.572-1.236 1.496-2.141 2.1-2.603a9.465 9.465 0 01-.42-1.647C.876 12.04-.418 13.497.127 15.725c.385 1.569 1.54 2.944 3.095 3.741 1.947 1.002 4.916 1.238 7.556.305 2.75-.975 4.804-2.871 5.856-5.267zM22.947 14.2c-1.568-1.834-3.881-2.847-6.525-2.847h-.338c-.195-.408-.614-.69-1.089-.69h-.061c-.947 0-1.709.776-1.709 1.724 0 .947.808 1.709 1.754 1.709.498 0 .942-.218 1.258-.568h.395c1.568 0 3.047.452 4.395 1.346 1.024.676 1.757 1.569 2.149 2.631.33.899.315 1.784-.045 2.524-.57 1.187-1.524 1.834-2.793 1.834-1.618 0-3.166-.795-3.887-2.04-.3.294-.87.774-1.254 1.014.99 1.524 2.67 2.432 4.704 2.432 3.491 0 6.081-2.42 6.081-5.65-.016-1.995-.81-3.75-2.04-4.919z"/>
-      <path fill="#764ABC" d="M6.296 17.268c.045.947.84 1.694 1.784 1.694h.061c.977 0 1.739-.808 1.694-1.784-.045-.947-.84-1.694-1.784-1.694h-.061c-.061 0-.136.016-.196.03C6.715 13.83 7.52 12.17 9.23 10.68c1.349-1.152 2.924-1.704 4.604-1.629 1.33.06 2.419.525 3.276 1.38.99.993 1.48 2.351 1.42 3.977.015.03.03.105.045.165.51-.196 1.064-.343 1.574-.39.03-.212.045-.42.045-.632 0-2.86-1.69-5.47-4.363-6.704-1.617-.752-3.504-.88-5.32-.39C7.73 7.023 5.93 8.47 4.896 10.403c-1.125 2.099-1.155 4.384-.285 6.424.3.27.853.539 1.267.719.094.044.188.088.27.135-.015-.135-.046-.27-.061-.42z"/>
-    </svg>`,
-  };
-
-  const techs = [
-    { n:'React',    c:'#61DAFB', orb:1, a:0   },
-    { n:'Node',     c:'#6CC24A', orb:1, a:120 },
-    { n:'Mongo',    c:'#47A248', orb:1, a:240 },
-    { n:'Express',  c:'#aaaaaa', orb:2, a:30  },
-    { n:'Figma',    c:'#F24E1E', orb:2, a:102 },
-    { n:'Vite',     c:'#BD34FE', orb:2, a:174 },
-    { n:'Tailwind', c:'#38BDF8', orb:2, a:246 },
-    { n:'Git',      c:'#F05032', orb:2, a:318 },
-    { n:'Docker',   c:'#2496ED', orb:3, a:15  },
-    { n:'Vercel',   c:'#eeeeee', orb:3, a:67  },
-    { n:'JS',       c:'#F7DF1E', orb:3, a:119 },
-    { n:'HTML5',    c:'#E34F26', orb:3, a:171 },
-    { n:'CSS3',     c:'#1572B6', orb:3, a:223 },
-    { n:'REST',     c:'#6B7EA6', orb:3, a:275 },
-    { n:'Redux',    c:'#764ABC', orb:3, a:327 },
-  ];
-
-  const radii = { 1: 80, 2: 135, 3: 195 };
-
-  if (!document.getElementById('constellation-kf')) {
-    const kfStyle = document.createElement('style');
-    kfStyle.id = 'constellation-kf';
-    kfStyle.textContent = `
-      @keyframes cFloat0 { 0%,100%{transform:translateY(-6px)} 50%{transform:translateY(6px)} }
-      @keyframes cFloat1 { 0%,100%{transform:translateY(5px)}  50%{transform:translateY(-5px)} }
-      @keyframes cFloat2 { 0%,100%{transform:translateY(-4px)} 50%{transform:translateY(8px)} }
-      @keyframes cFloat3 { 0%,100%{transform:translateY(7px)}  50%{transform:translateY(-3px)} }
-      @keyframes cFloat4 { 0%,100%{transform:translateY(-8px)} 50%{transform:translateY(4px)} }
-    `;
-    document.head.appendChild(kfStyle);
-  }
-
-  const iconSize = 58;
-
-  techs.forEach((t, i) => {
-    const r      = radii[t.orb];
-    const rad    = (t.a - 90) * Math.PI / 180;
-    const pxToP  = 100 / 480;
-    const lx     = 50 + Math.cos(rad) * r * pxToP;
-    const ly     = 50 + Math.sin(rad) * r * pxToP;
-
-    const floatAnim = `cFloat${i % 5}`;
-    const floatDur  = (3.2 + (i % 5) * 0.6).toFixed(1);
-    const floatDel  = ((i * 0.37) % 2).toFixed(2);
-
-    const icon = document.createElement('div');
-    icon.className = 'tech-icon';
-    icon.title = t.n;
-    icon.style.cssText = [
-      `left:calc(${lx}% - ${iconSize/2}px)`,
-      `top:calc(${ly}% - ${iconSize/2}px)`,
-      `width:${iconSize}px`,
-      `height:${iconSize}px`,
-      `border-color:${t.c}28`,
-      `box-shadow:0 0 0 1px ${t.c}15`,
-      `animation:${floatAnim} ${floatDur}s ${floatDel}s ease-in-out infinite`,
-      `display:flex`,
-      `flex-direction:column`,
-      `align-items:center`,
-      `justify-content:center`,
-      `gap:3px`,
-    ].join(';');
-
-    const svgMarkup = SVGS[t.n] || `<svg viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-size="10" fill="${t.c}">${t.n}</text></svg>`;
-
-    icon.innerHTML = `
-      <span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;flex-shrink:0">${svgMarkup}</span>
-      <span style="color:${t.c};font-size:8px;font-family:'JetBrains Mono',monospace;font-weight:600;letter-spacing:.04em;line-height:1;opacity:.85">${t.n}</span>
-    `;
-
-    icon.addEventListener('mouseenter', () => {
-      icon.style.borderColor = t.c;
-      icon.style.boxShadow   = `0 0 20px ${t.c}55, 0 0 0 1px ${t.c}60`;
-      icon.style.background  = `${t.c}10`;
-    });
-    icon.addEventListener('mouseleave', () => {
-      icon.style.borderColor = `${t.c}28`;
-      icon.style.boxShadow   = `0 0 0 1px ${t.c}15`;
-      icon.style.background  = '';
-    });
-
-    canvas.appendChild(icon);
-  });
-});
-
-/* ══════════════════════════════════════════
-   CLIENT LOGOS MARQUEE
-══════════════════════════════════════════ */
-ric(()=>{
-  const clients = [
-    { name:'Generays',   color:'#3A9BD5', bg:'rgba(58,155,213,0.1)',  letter:'G' },
-    { name:'Trulyaim',   color:'#7B5EA7', bg:'rgba(123,94,167,0.1)',  letter:'T' },
-    { name:'Eliphas',    color:'#E8C86A', bg:'rgba(232,200,106,0.1)', letter:'E' },
-    { name:'UTC Café',   color:'#6CC24A', bg:'rgba(108,194,74,0.1)',  letter:'U' },
-    { name:'CAF Info',   color:'#F24E1E', bg:'rgba(242,78,30,0.1)',   letter:'C' },
-    { name:'Shipping Co',color:'#2496ED', bg:'rgba(36,150,237,0.1)',  letter:'S' },
-  ];
-
-  const track = document.getElementById('marqueeTrack');
-  // Duplicate for seamless loop
-  [...clients,...clients].forEach(c=>{
-    const el = document.createElement('div');
-    el.className='client-logo';
-    el.innerHTML=`
-      <div class="client-logo-icon" style="background:${c.bg};color:${c.color}">${c.letter}</div>
-      <div class="client-logo-name">${c.name}</div>
-    `;
-    track.appendChild(el);
-  });
-});
-
-/* ══════════════════════════════════════════
-   SCROLL REVEAL
-══════════════════════════════════════════ */
-const io = new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      e.target.classList.add('vis');
-      // Skill bars
-      e.target.querySelectorAll && e.target.querySelectorAll('.skill-bar-fill').forEach(b=>{
-        b.style.width = b.dataset.pct+'%';
-      });
-      io.unobserve(e.target);
-    }
-  });
-},{threshold:.12});
-
-document.querySelectorAll('.reveal,.timeline-item').forEach(el=>io.observe(el));
-
-// Also watch skill section itself
-const aboutSec = document.getElementById('about');
-const skillsIo = new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      e.target.querySelectorAll('.skill-bar-fill').forEach(b=>{
-        setTimeout(()=>{ b.style.width = b.dataset.pct+'%'; },300);
-      });
-      skillsIo.unobserve(e.target);
-    }
-  });
-},{threshold:.2});
-if(aboutSec) skillsIo.observe(aboutSec);
-
-/* ══════════════════════════════════════════
-   MODALS
-══════════════════════════════════════════ */
-function openM(id){
-  document.getElementById('m-'+id).classList.add('active');
-  document.body.style.overflow='hidden';
-}
-function closeM(e,id){
-  if(e.target===document.getElementById('m-'+id)) forceClose(id);
-}
-function forceClose(id){
-  document.getElementById('m-'+id).classList.remove('active');
-  document.body.style.overflow='';
-}
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){
-    document.querySelectorAll('.modal-overlay.active').forEach(m=>{
-      m.classList.remove('active'); document.body.style.overflow='';
-    });
-  }
-});
-</script>
+<script src="script.js"></script>
 </body>
 </html>
